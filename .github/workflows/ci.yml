@@ -54,10 +54,8 @@ jobs:
           repository: wikimedia/mediawiki
           ref: ${{ matrix.mw }}
           path: mediawiki
-          submodules: recursive
 
-      - name: Check out TemplateStyles if it wasn't already
-        if: ${{ hashFiles('mediawiki/extensions/TemplateStyles/') == '' }}
+      - name: Check out TemplateStyles
         uses: actions/checkout@v4
         with:
           repository: wikimedia/mediawiki-extensions-TemplateStyles
