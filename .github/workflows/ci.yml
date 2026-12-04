@@ -11,15 +11,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - mw: 'REL1_45'
-            php: 8.2
-            download-phpunit: true
-          - mw: 'REL1_45'
+          - mw: 'REL1_47'
             php: 8.4
-            download-phpunit: true
           - mw: 'master'
             php: 8.4
-            download-phpunit: false
 
     runs-on: ubuntu-latest
 
