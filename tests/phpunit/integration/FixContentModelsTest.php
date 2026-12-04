@@ -2,8 +2,11 @@
 
 namespace MediaWiki\Extension\TemplateStylesUnlimited\Tests\Integration;
 
+use MediaWiki\Content\ContentModelChange;
 use MediaWiki\Extension\TemplateStylesUnlimited\Maintenance\FixContentModels;
 use MediaWiki\Extension\TemplateStylesUnlimited\Tests\CreatePageTestTrait;
+use MediaWiki\Page\ContentModelChangeFactory;
+use MediaWiki\Status\Status;
 use MediaWiki\Tests\Maintenance\MaintenanceBaseTestCase;
 use MediaWiki\Title\Title;
 
@@ -44,5 +47,18 @@ class FixContentModelsTest extends MaintenanceBaseTestCase {
 		$this->assertEquals( 'sanitized-css', $mwCssPage->getContentModel() );
 		$this->assertEquals( CONTENT_MODEL_WIKITEXT, $wikitextPage->getContentModel() );
 		$this->assertEquals( CONTENT_MODEL_JSON, $jsonPage->getContentModel() );
+	}
+
+	public function testFailsIfContentModelChangeFails() {
+		$this->clearHook( 'ContentModelCanBeUsedOn' );
+		$this->assertStatusGood( $this->createPage( 'Template:Failure/style.css', '' ) );
+		$change = $this->createMock( ContentModelChange::class );
+		$change->method( 'doContentModelChange' )->willReturn( Status::newFatal( 'hookaborted' ) );
+		$factory = $this->createMock( ContentModelChangeFactory::class );
+		$factory->method( 'newContentModelChange' )->willReturn( $change );
+		$this->setService( 'ContentModelChangeFactory', $factory );
+		$this->expectCallToFatalError();
+
+		$this->maintenance->execute();
 	}
 }
