@@ -35,6 +35,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, intl
+          coverage: xdebug
           tools: composer
 
       - name: Cache MediaWiki
@@ -109,4 +110,12 @@ jobs:
         run: composer phan
 
       - name: Run PHPUnit
-        run: composer phpunit -- --group TemplateStylesUnlimited
+        run: |
+          XDEBUG_MODE=coverage composer phpunit:entrypoint -- \
+            --no-configuration \
+            --bootstrap tests/phpunit/bootstrap.php \
+            --coverage-filter extensions/TemplateStylesUnlimited/src \
+            --coverage-filter extensions/TemplateStylesUnlimited/maintenance \
+            --group TemplateStylesUnlimited \
+            extensions/TemplateStylesUnlimited/tests/phpunit/integration \
+            --coverage-text
